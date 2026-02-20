@@ -123,7 +123,8 @@ def find_data_dir(explicit: Path | None) -> Path:
 
 def connect_db(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=60.0)
+    conn.execute("PRAGMA busy_timeout = 60000;")
     conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute("PRAGMA synchronous = OFF;")
     conn.execute("PRAGMA temp_store = MEMORY;")
@@ -494,9 +495,41 @@ def verify_foreign_keys(conn: sqlite3.Connection) -> None:
         raise RuntimeError(f"Foreign key violations detected: {violations[0]}")
 
 
+def _run_locked_retry(
+    conn: sqlite3.Connection,
+    sql: str,
+    retries: int = 8,
+    sleep_seconds: float = 1.0,
+) -> bool:
+    for attempt in range(retries):
+        try:
+            conn.execute(sql)
+            return True
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc).lower():
+                raise
+            if attempt == retries - 1:
+                return False
+            time.sleep(sleep_seconds)
+    return False
+
+
 def finalize_db(conn: sqlite3.Connection) -> None:
-    conn.execute("PRAGMA wal_checkpoint(FULL);")
-    conn.execute("PRAGMA journal_mode = DELETE;")
+    # Try hard to flush WAL so a plain .db copy is fully consistent.
+    checkpoint_ok = _run_locked_retry(conn, "PRAGMA wal_checkpoint(TRUNCATE);")
+    if not checkpoint_ok:
+        raise RuntimeError(
+            "Could not checkpoint WAL due to database lock. "
+            "Close DB viewers/notebooks and retry build."
+        )
+
+    # Journal mode switch is a convenience; keep build successful if another reader holds lock.
+    switched = _run_locked_retry(conn, "PRAGMA journal_mode = DELETE;")
+    if not switched:
+        print(
+            "Warning: could not switch journal_mode to DELETE because database is locked. "
+            "Build completed; WAL mode remains enabled."
+        )
     conn.commit()
 
 
