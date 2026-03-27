@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Movie Recommender</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 0; background: #1a1a2e; color: #eee; }
+        nav { background: #16213e; padding: 12px 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        nav a { color: #a8b2d1; text-decoration: none; font-size: 14px; }
+        nav a:hover { color: #fff; }
+        nav .brand { color: #e94560; font-weight: bold; font-size: 18px; margin-right: 10px; }
+        .container { max-width: 960px; margin: 30px auto; padding: 0 20px; }
+        h1 { color: #e94560; margin-bottom: 5px; }
+        h2 { color: #e94560; font-size: 18px; margin: 25px 0 10px; }
+        p.sub { color: #8892b0; margin-top: 0; }
+
+        /* Search box */
+        .search-wrap { position: relative; max-width: 500px; margin: 0 auto 30px; }
+        .search-wrap input { width: 100%; padding: 14px 18px; font-size: 18px; border: 2px solid #e94560;
+            border-radius: 8px; background: #0f3460; color: #fff; outline: none; }
+        .search-wrap input::placeholder { color: #556; }
+        .search-results { position: absolute; top: 100%; left: 0; right: 0; background: #16213e;
+            border: 1px solid #333; border-radius: 0 0 8px 8px; z-index: 10; max-height: 350px; overflow-y: auto; }
+        .search-results a { display: block; padding: 10px 18px; color: #eee; text-decoration: none;
+            border-bottom: 1px solid #222; }
+        .search-results a:hover { background: #0f3460; }
+        .search-results .sr-title { font-weight: bold; }
+        .search-results .sr-meta { font-size: 12px; color: #8892b0; }
+
+        /* Cards & tables */
+        .card { background: #16213e; padding: 18px; margin-bottom: 15px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #1a1a2e; }
+        th { background: #e94560; color: white; font-size: 13px; text-transform: uppercase; }
+        tr:hover { background: #0f3460; }
+        a.movie-link { color: #a8d8ea; text-decoration: none; }
+        a.movie-link:hover { text-decoration: underline; }
+
+        /* Genre tags */
+        .genre-tag { display: inline-block; background: #0f3460; color: #a8d8ea; padding: 3px 10px;
+            border-radius: 12px; font-size: 12px; margin: 2px 3px 2px 0; text-decoration: none; }
+        .genre-tag:hover { background: #e94560; color: #fff; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 0; margin-bottom: 20px; }
+        .tabs button { padding: 10px 20px; background: #16213e; color: #8892b0; border: none;
+            cursor: pointer; font-size: 14px; border-bottom: 2px solid transparent; }
+        .tabs button.active { color: #e94560; border-bottom: 2px solid #e94560; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Login inline */
+        .login-box { background: #16213e; padding: 15px 20px; border-radius: 8px; display: inline-flex;
+            align-items: center; gap: 10px; margin-bottom: 20px; }
+        .login-box input { padding: 8px; background: #0f3460; border: 1px solid #333; color: #fff;
+            border-radius: 4px; width: 140px; }
+        button, .btn { padding: 8px 18px; background: #e94560; color: #fff; border: none;
+            border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; }
+        button:hover, .btn:hover { background: #c73650; }
+        .error { color: #e94560; }
+        img { max-width: 100%; border-radius: 6px; margin: 10px 0; }
+
+        /* Movie hero */
+        .movie-hero { background: #16213e; padding: 25px; border-radius: 10px; margin-bottom: 25px; }
+        .movie-hero h1 { margin-bottom: 8px; }
+        .stat { display: inline-block; background: #0f3460; padding: 6px 14px; border-radius: 6px;
+            margin-right: 8px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="brand">MovieRec</a>
+    <a href="/">Search</a>
+    <a href="/genre/Drama">Browse Genres</a>
+    <a href="/report">Report</a>
+    {% if user_id %}
+        <a href="/profile">My Ratings</a>
+        <a href="/recommend">For You</a>
+        <a href="/similar">Similar Users</a>
+        <a href="/logout">Logout ({{ user_id }})</a>
+    {% endif %}
+</nav>
+
+<div class="container">
+
+<!-- ============== HOME / SEARCH ============== -->
+{% if page == "home" %}
+    <div style="text-align: center; margin-top: 60px;">
+        <h1 style="font-size: 32px;">Find a Movie, Get Recommendations</h1>
+        <p class="sub">Search for any movie to see similar titles, grouped by genre.</p>
+    </div>
+
+    <div class="search-wrap">
+        <input type="text" id="search-input" placeholder="Type a movie title..." autocomplete="off">
+        <div class="search-results" id="search-results" style="display:none;"></div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+        <p style="color:#8892b0; margin:0;">Or log in with a User ID for personalized recommendations</p>
+        <form method="POST" action="/login" style="margin-top:10px; display:inline-flex; gap:8px; align-items:center;">
+            <input type="text" name="user_id" placeholder="User ID" style="padding:8px; background:#0f3460; border:1px solid #333; color:#fff; border-radius:4px; width:120px;">
+            <button type="submit">Log In</button>
+        </form>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+
+    <script>
+    const inp = document.getElementById('search-input');
+    const res = document.getElementById('search-results');
+    let timer;
+    inp.addEventListener('input', function() {
+        clearTimeout(timer);
+        const q = this.value.trim();
+        if (q.length < 2) { res.style.display = 'none'; return; }
+        timer = setTimeout(() => {
+            fetch('/search?q=' + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.length) { res.style.display = 'none'; return; }
+                    res.innerHTML = data.map(m =>
+                        `<a href="/movie/${m.col}">
+                            <span class="sr-title">${m.title}</span>
+                            <span class="sr-meta">${m.year || ''} &middot; ${m.genres}</span>
+                        </a>`
+                    ).join('');
+                    res.style.display = 'block';
+                });
+        }, 200);
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) res.style.display='none'; });
+    </script>
+
+
+<!-- ============== MOVIE DETAIL ============== -->
+{% elif page == "movie" %}
+    <div class="movie-hero">
+        <h1>{{ movie.title }}</h1>
+        <div>
+            {% for g in movie.genre_list %}
+                <a href="/genre/{{ g }}" class="genre-tag">{{ g }}</a>
+            {% endfor %}
+        </div>
+        <div style="margin-top: 12px;">
+            <span class="stat">{{ movie.year or "N/A" }}</span>
+            <span class="stat">Avg Rating: {{ avg_rating }}/5</span>
+            <span class="stat">{{ num_ratings }} ratings</span>
+        </div>
+    </div>
+
+    <!-- Tabs: All Similar vs By Genre -->
+    <div class="tabs">
+        <button class="active" onclick="showTab('all')">All Similar</button>
+        {% for genre, movies in by_genre.items() %}
+            <button onclick="showTab('g-{{ loop.index }}')">{{ genre }} ({{ movies|length }})</button>
+        {% endfor %}
+    </div>
+
+    <div id="tab-all" class="tab-content active">
+        <table>
+            <tr><th>#</th><th>Title</th><th>Year</th><th>Genres</th><th>Similarity</th><th>Avg Rating</th></tr>
+            {% for m in similar %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ m.title }}</td>
+                <td>{{ m.year or "N/A" }}</td>
+                <td>{% for g in m.genres.split(', ') %}<a href="/genre/{{ g }}" class="genre-tag">{{ g }}</a>{% endfor %}</td>
+                <td>{{ m.similarity }}</td>
+                <td>{{ m.avg_rating }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% for genre, movies in by_genre.items() %}
+    <div id="tab-g-{{ loop.index }}" class="tab-content">
+        <table>
+            <tr><th>#</th><th>Title</th><th>Year</th><th>Similarity</th><th>Avg Rating</th></tr>
+            {% for m in movies %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ m.title }}</td>
+                <td>{{ m.year or "N/A" }}</td>
+                <td>{{ m.similarity }}</td>
+                <td>{{ m.avg_rating }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+
+    <script>
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + id).classList.add('active');
+        event.target.classList.add('active');
+    }
+    </script>
+
+
+<!-- ============== GENRE BROWSE ============== -->
+{% elif page == "genre" %}
+    <h1>{{ genre_name }} Movies</h1>
+    <p class="sub">Top-rated {{ genre_name }} movies (min 10 ratings)</p>
+
+    <div style="margin-bottom: 20px;">
+        {% for g in all_genres %}
+            <a href="/genre/{{ g }}" class="genre-tag" {% if g == genre_name %}style="background:#e94560;color:#fff;"{% endif %}>{{ g }}</a>
+        {% endfor %}
+    </div>
+
+    <table>
+        <tr><th>#</th><th>Title</th><th>Year</th><th>Genres</th><th>Avg Rating</th><th>Ratings</th></tr>
+        {% for m in movies %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="/movie/{{ m.col }}" class="movie-link">{{ m.title }}</a></td>
+            <td>{{ m.year or "N/A" }}</td>
+            <td>{% for g in m.genres.split(', ') %}<a href="/genre/{{ g }}" class="genre-tag">{{ g }}</a>{% endfor %}</td>
+            <td>{{ m.avg_rating }}</td>
+            <td>{{ m.num_ratings }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+<!-- ============== PROFILE ============== -->
+{% elif page == "profile" %}
+    <h1>Your Rated Movies</h1>
+    <p class="sub">{{ rated|length }} movies rated</p>
+    <table>
+        <tr><th>Title</th><th>Year</th><th>Genres</th><th>Rating</th></tr>
+        {% for m in rated %}
+        <tr>
+            <td><a href="/movie/{{ m.col }}" class="movie-link">{{ m.title }}</a></td>
+            <td>{{ m.year or "N/A" }}</td>
+            <td>{% for g in m.genres.split(', ') %}<a href="/genre/{{ g }}" class="genre-tag">{{ g }}</a>{% endfor %}</td>
+            <td>{{ m.rating }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+<!-- ============== RECOMMENDATIONS ============== -->
+{% elif page == "recommend" %}
+    <h1>Recommended For You</h1>
+    <p class="sub">Top 30 predicted movies (item-based CF)</p>
+
+    <div class="tabs">
+        <button class="active" onclick="showTab('all')">All</button>
+        {% for genre, movies in by_genre.items() %}
+            <button onclick="showTab('g-{{ loop.index }}')">{{ genre }} ({{ movies|length }})</button>
+        {% endfor %}
+    </div>
+
+    <div id="tab-all" class="tab-content active">
+        <table>
+            <tr><th>#</th><th>Title</th><th>Year</th><th>Genres</th><th>Predicted</th></tr>
+            {% for m in recs %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="/movie/{{ m.col }}" class="movie-link">{{ m.title }}</a></td>
+                <td>{{ m.year or "N/A" }}</td>
+                <td>{% for g in m.genres.split(', ') %}<a href="/genre/{{ g }}" class="genre-tag">{{ g }}</a>{% endfor %}</td>
+                <td>{{ m.predicted }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% for genre, movies in by_genre.items() %}
+    <div id="tab-g-{{ loop.index }}" class="tab-content">
+        <table>
+            <tr><th>#</th><th>Title</th><th>Year</th><th>Predicted</th></tr>
+            {% for m in movies %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="/movie/{{ m.col }}" class="movie-link">{{ m.title }}</a></td>
+                <td>{{ m.year or "N/A" }}</td>
+                <td>{{ m.predicted }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+
+    <script>
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + id).classList.add('active');
+        event.target.classList.add('active');
+    }
+    </script>
+
+
+<!-- ============== SIMILAR USERS ============== -->
+{% elif page == "similar" %}
+    <h1>Users With Similar Taste</h1>
+    <p class="sub">Cosine similarity, min 5 common ratings</p>
+    <table>
+        <tr><th>#</th><th>User ID</th><th>Similarity</th><th>Common Ratings</th></tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ u.user_id }}</td>
+            <td>{{ u.similarity }}</td>
+            <td>{{ u.common }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+<!-- ============== REPORT ============== -->
+{% elif page == "report" %}
+    <h1>Evaluation Report</h1>
+
+    <div class="card">
+        <h2>A. Problem Definition</h2>
+        <p>Can we predict how a user will rate a movie they haven't seen? We use <strong>item-based
+        collaborative filtering</strong>: find movies similar to the target based on rating patterns,
+        then use the user's ratings on those similar movies to estimate a prediction.</p>
+    </div>
+
+    <div class="card">
+        <h2>B. Feature Selection</h2>
+        <p>Primary feature: the <strong>user-item rating matrix</strong> (ratings 0.5-5.0, zero=unrated).
+        We sample the top 1,500 most active users and most rated movies. Cosine similarity is computed
+        on mean-centered rating vectors to normalize user bias. Genre metadata is used for browsing
+        and grouping recommendations.</p>
+    </div>
+
+    <div class="card">
+        <h2>C. Model Training</h2>
+        <p><strong>Algorithm:</strong> Item-based CF with adjusted cosine similarity, top-20 neighbors.</p>
+        <ol>
+            <li>Mean-center each user's ratings to remove individual bias.</li>
+            <li>Compute cosine similarity between all movie pairs.</li>
+            <li>Keep top-20 most similar neighbors per movie.</li>
+            <li>Predict via weighted average of user's ratings on neighbor movies.</li>
+        </ol>
+        <table style="width: auto;">
+            <tr><th>Metric</th><th>Value</th></tr>
+            <tr><td>RMSE</td><td>{{ "%.4f"|format(rmse) if rmse else "N/A" }}</td></tr>
+            <tr><td>MAE</td><td>{{ "%.4f"|format(mae) if mae else "N/A" }}</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>D. Visualization</h2>
+        <h3>Rating Distribution</h3>
+        <img src="/static/rating_dist.png" alt="Rating Distribution">
+        <h3>Ratings per Movie</h3>
+        <img src="/static/ratings_per_movie.png" alt="Ratings per Movie">
+        <h3>Genre Distribution</h3>
+        <img src="/static/genre_dist.png" alt="Genre Distribution">
+    </div>
+
+{% endif %}
+
+</div>
+</body>
+</html>
