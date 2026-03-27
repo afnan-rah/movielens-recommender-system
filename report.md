@@ -1,6 +1,9 @@
 # Movie Recommender System Project Report
 
+## Liam Sandy, Zachary Kozlowski, Jordan Sebagh, Afnan Rahman, Jose Villegas
+
 ## A. Problem Definition
+
 
 Core Question: Given a dataset of user-movie ratings, can we predict how a user will rate a movie they haven't seen and recommend movies they are likely to enjoy?
 
