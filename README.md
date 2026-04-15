@@ -34,3 +34,4 @@ Then open http://localhost:5001.
 - The database file is generated at data/processed/movies_shared.db.
 - Raw MovieLens files are kept in data/raw/ml-32m/.
 - Plot images are generated in output/plots/.
+- Script-level usage details are in scripts/SCRIPTS_GUIDE.md.

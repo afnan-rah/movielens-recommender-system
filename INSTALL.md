@@ -27,6 +27,7 @@ Then open http://localhost:5001 in your browser.
 ## Notes
 
 - Entry-point launchers are in scripts/ and call the package modules under src/.
+- Detailed script behavior and troubleshooting: scripts/SCRIPTS_GUIDE.md
 - Flask templates and static files are loaded from templates/ and static/.
 - Rebuilding data: delete data/processed/movies_shared.db and run python scripts/build_db.py again.
 - Downloaded data goes to data/raw/ and generated plots go to output/plots/.
