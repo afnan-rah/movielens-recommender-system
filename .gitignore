@@ -6,3 +6,5 @@ ml-32m/
 static/*.png
 .pytest_cache/
 *.pyc
+
+*.egg-info/
