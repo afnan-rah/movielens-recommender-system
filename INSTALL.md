@@ -12,8 +12,8 @@
 git clone https://github.com/afnan-rah/movielens-recommender-system.git
 cd movielens-recommender-system
 
-# 2. Install dependencies
-pip install -e .
+# 2. Bootstrap virtual environment + dependencies
+python scripts/setup.py
 
 # 3. Build the database (downloads MovieLens 32M automatically)
 python scripts/build_db.py
@@ -28,6 +28,7 @@ Then open http://localhost:5001 in your browser.
 
 - Entry-point launchers are in scripts/ and call the package modules under src/.
 - Detailed script behavior and troubleshooting: scripts/SCRIPTS_GUIDE.md
+- scripts/setup.py creates .venv and installs dependencies for you.
 - Flask templates and static files are loaded from templates/ and static/.
 - Rebuilding data: delete data/processed/movies_shared.db and run python scripts/build_db.py again.
 - Downloaded data goes to data/raw/ and generated plots go to output/plots/.
@@ -40,6 +41,7 @@ movielens-recommender-system/
 ├── pyproject.toml
 ├── scripts/
 │   ├── build_db.py
+│   ├── setup.py
 │   └── run_app.py
 ├── src/
 │   ├── __init__.py

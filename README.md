@@ -16,13 +16,12 @@ A movie recommendation project using the MovieLens 32M dataset, with a Flask app
 
 ## Quick Start
 
-1. Create and activate a Python environment
-2. Install dependencies
-3. Build the SQLite database
-4. Run the web app
+1. Bootstrap the project environment
+2. Build the SQLite database
+3. Run the web app
 
 ```bash
-pip install -e .
+python scripts/setup.py
 python scripts/build_db.py
 python scripts/run_app.py
 ```
@@ -34,4 +33,5 @@ Then open http://localhost:5001.
 - The database file is generated at data/processed/movies_shared.db.
 - Raw MovieLens files are kept in data/raw/ml-32m/.
 - Plot images are generated in output/plots/.
+- Script launchers auto-use .venv when it exists.
 - Script-level usage details are in scripts/SCRIPTS_GUIDE.md.

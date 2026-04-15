@@ -6,6 +6,7 @@ This document explains what each script in this folder does, when to run it, and
 
 The scripts in this folder are thin entry points. They keep root-level clutter low while still giving you simple commands to run.
 
+- scripts/setup.py bootstraps .venv and installs dependencies
 - scripts/build_db.py builds the SQLite database from MovieLens data
 - scripts/run_app.py starts the Flask web app
 
@@ -16,7 +17,7 @@ Both scripts call the real implementation under src/.
 From the repository root:
 
 ```bash
-pip install -e .
+python scripts/setup.py
 python scripts/build_db.py
 python scripts/run_app.py
 ```
@@ -25,7 +26,30 @@ Then open http://localhost:5001.
 
 ## Script Details
 
-### 1) scripts/build_db.py
+### 1) scripts/setup.py
+
+Purpose:
+- Creates a local virtual environment at .venv (if missing)
+- Upgrades pip inside .venv
+- Installs the project in editable mode
+- Installs dev dependencies by default
+
+Run:
+
+```bash
+python scripts/setup.py
+```
+
+Useful options:
+
+```bash
+python scripts/setup.py --recreate
+python scripts/setup.py --no-dev
+python scripts/setup.py --build-db
+python scripts/setup.py --build-db --run-app
+```
+
+### 2) scripts/build_db.py
 
 Purpose:
 - Downloads MovieLens 32M (if not already present)
@@ -59,7 +83,7 @@ Rebuild behavior:
 - If data/processed/movies_shared.db already exists, script exits early
 - To force rebuild, delete that DB file and run again
 
-### 2) scripts/run_app.py
+### 3) scripts/run_app.py
 
 Purpose:
 - Loads sampled rating matrix and metadata from the SQLite DB
@@ -99,6 +123,12 @@ Rebuild database from scratch:
 ```bash
 rm -f data/processed/movies_shared.db
 python scripts/build_db.py
+```
+
+One command to install and build DB:
+
+```bash
+python scripts/setup.py --build-db
 ```
 
 Run tests:
