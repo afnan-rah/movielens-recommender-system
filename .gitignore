@@ -1,2 +1,8 @@
 *.db
 __pycache__/
+.DS_Store
+ml-32m.zip
+ml-32m/
+static/*.png
+.pytest_cache/
+*.pyc

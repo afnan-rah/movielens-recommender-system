@@ -1,0 +1,19 @@
+[project]
+name = "movielens-recommender-system"
+version = "0.1.0"
+description = "MovieLens recommender system with Flask app"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "flask>=3.0.0",
+  "numpy>=1.26.0",
+  "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
