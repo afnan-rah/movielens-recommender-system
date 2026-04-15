@@ -8,17 +8,19 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from flask import Flask, session, redirect, request, render_template, jsonify
+from flask import Flask, session, redirect, request, render_template, jsonify, send_from_directory
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
+DATA_PROCESSED_DIR = os.path.join(BASE_DIR, "data", "processed")
+OUTPUT_PLOTS_DIR = os.path.join(BASE_DIR, "output", "plots")
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=STATIC_DIR)
 app.secret_key = "recommender-secret-key"
 
-DB_PATH = os.path.join(BASE_DIR, "movies_shared.db")
+DB_PATH = os.path.join(DATA_PROCESSED_DIR, "movies_shared.db")
 
 # ---------------------------------------------------------------------------
 # GLOBALS filled at startup
@@ -212,7 +214,7 @@ def evaluate():
 # ---------------------------------------------------------------------------
 
 def make_plots():
-    os.makedirs(STATIC_DIR, exist_ok=True)
+    os.makedirs(OUTPUT_PLOTS_DIR, exist_ok=True)
 
     ratings = RATING_MATRIX[RATING_MATRIX > 0]
     plt.figure(figsize=(6, 4))
@@ -220,14 +222,14 @@ def make_plots():
              edgecolor="black", color="#4A90D9")
     plt.xlabel("Rating"); plt.ylabel("Count")
     plt.title("Distribution of Ratings (Sampled Subset)")
-    plt.tight_layout(); plt.savefig(os.path.join(STATIC_DIR, "rating_dist.png"), dpi=100); plt.close()
+    plt.tight_layout(); plt.savefig(os.path.join(OUTPUT_PLOTS_DIR, "rating_dist.png"), dpi=100); plt.close()
 
     counts = (RATING_MATRIX > 0).sum(axis=0)
     plt.figure(figsize=(6, 4))
     plt.hist(counts, bins=50, edgecolor="black", color="#E8724A")
     plt.xlabel("Number of Ratings"); plt.ylabel("Number of Movies")
     plt.title("Ratings per Movie")
-    plt.tight_layout(); plt.savefig(os.path.join(STATIC_DIR, "ratings_per_movie.png"), dpi=100); plt.close()
+    plt.tight_layout(); plt.savefig(os.path.join(OUTPUT_PLOTS_DIR, "ratings_per_movie.png"), dpi=100); plt.close()
 
     db = sqlite3.connect(DB_PATH)
     genre_counts = db.execute(
@@ -241,9 +243,9 @@ def make_plots():
     plt.figure(figsize=(8, 4))
     plt.barh(names[::-1], vals[::-1], color="#6AB187")
     plt.xlabel("Number of Movies"); plt.title("Movies per Genre")
-    plt.tight_layout(); plt.savefig(os.path.join(STATIC_DIR, "genre_dist.png"), dpi=100); plt.close()
+    plt.tight_layout(); plt.savefig(os.path.join(OUTPUT_PLOTS_DIR, "genre_dist.png"), dpi=100); plt.close()
 
-    print("Plots saved to static/")
+    print("Plots saved to output/plots/")
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +255,11 @@ def make_plots():
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
+
+
+@app.route("/output/<path:filename>")
+def output_plot(filename):
+    return send_from_directory(OUTPUT_PLOTS_DIR, filename)
 
 
 @app.route("/search")

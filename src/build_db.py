@@ -18,8 +18,9 @@ import urllib.request
 
 DATA_URL = "https://files.grouplens.org/datasets/movielens/ml-32m.zip"
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "ml-32m")
-DB_FILE = os.path.join(BASE_DIR, "movies_shared.db")
+DATA_RAW_DIR = os.path.join(BASE_DIR, "data", "raw")
+DATA_DIR = os.path.join(DATA_RAW_DIR, "ml-32m")
+DB_FILE = os.path.join(BASE_DIR, "data", "processed", "movies_shared.db")
 
 TRAIN_RATIO = 0.80
 VAL_RATIO = 0.10
@@ -28,11 +29,13 @@ TEST_RATIO = 0.10
 
 def download_dataset():
     """Download and extract MovieLens 32M if not already present."""
+    os.makedirs(DATA_RAW_DIR, exist_ok=True)
+
     if os.path.isdir(DATA_DIR):
         print(f"Found {DATA_DIR}, skipping download.")
         return
 
-    zip_file = os.path.join(BASE_DIR, "ml-32m.zip")
+    zip_file = os.path.join(DATA_RAW_DIR, "ml-32m.zip")
     if not os.path.isfile(zip_file):
         print(f"Downloading {DATA_URL} ...")
         print("(This is ~1 GB and may take a few minutes)")
@@ -308,6 +311,8 @@ def load_tags(db):
 
 def main():
     start = time.time()
+
+    os.makedirs(os.path.dirname(DB_FILE), exist_ok=True)
 
     if os.path.isfile(DB_FILE):
         print(f"{DB_FILE} already exists. Delete it first to rebuild.")

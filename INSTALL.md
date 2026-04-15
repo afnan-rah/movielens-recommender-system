@@ -28,7 +28,8 @@ Then open http://localhost:5001 in your browser.
 
 - The root entry points app.py and build_db.py call the package modules under src/.
 - Flask templates and static files are loaded from templates/ and static/.
-- If you want to rebuild the database, delete movies_shared.db and run python build_db.py again.
+- Rebuilding data: delete data/processed/movies_shared.db and run python build_db.py again.
+- Downloaded data goes to data/raw/ and generated plots go to output/plots/.
 
 ## Project Structure
 
@@ -46,7 +47,11 @@ movielens-recommender-system/
 ├── tests/
 │   └── test_placeholder.py
 ├── data/
+│   ├── raw/
+│   └── processed/
 ├── notebooks/
+├── output/
+│   └── plots/
 ├── templates/
 │   └── index.html
 └── static/

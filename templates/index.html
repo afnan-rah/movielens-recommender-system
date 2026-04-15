@@ -352,11 +352,11 @@
     <div class="card">
         <h2>D. Visualization</h2>
         <h3>Rating Distribution</h3>
-        <img src="/static/rating_dist.png" alt="Rating Distribution">
+        <img src="{{ url_for('output_plot', filename='rating_dist.png') }}" alt="Rating Distribution">
         <h3>Ratings per Movie</h3>
-        <img src="/static/ratings_per_movie.png" alt="Ratings per Movie">
+        <img src="{{ url_for('output_plot', filename='ratings_per_movie.png') }}" alt="Ratings per Movie">
         <h3>Genre Distribution</h3>
-        <img src="/static/genre_dist.png" alt="Genre Distribution">
+        <img src="{{ url_for('output_plot', filename='genre_dist.png') }}" alt="Genre Distribution">
     </div>
 
 {% endif %}

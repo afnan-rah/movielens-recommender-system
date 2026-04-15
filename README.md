@@ -4,12 +4,15 @@ A movie recommendation project using the MovieLens 32M dataset, with a Flask app
 
 ## Repository Structure
 
-- data/: dataset notes and small metadata files
+- data/: structured data storage
+- data/raw/: downloaded MovieLens files (ignored)
+- data/processed/: generated SQLite database (ignored)
 - notebooks/: exploratory analysis and experiments
+- output/plots/: generated evaluation charts (ignored)
 - src/: reusable Python code for data loading, modeling, and web app
 - tests/: basic tests for core functions
 - templates/: Flask HTML templates
-- static/: generated charts and static assets
+- static/: app static assets
 
 ## Quick Start
 
@@ -28,5 +31,6 @@ Then open http://localhost:5001.
 
 ## Notes
 
-- The database file is generated at movies_shared.db.
-- If ml-32m/ already exists, the builder skips download.
+- The database file is generated at data/processed/movies_shared.db.
+- Raw MovieLens files are kept in data/raw/ml-32m/.
+- Plot images are generated in output/plots/.
