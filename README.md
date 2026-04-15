@@ -7,8 +7,8 @@ A movie recommendation project using the MovieLens 32M dataset, with a Flask app
 - data/: structured data storage
 - data/raw/: downloaded MovieLens files (ignored)
 - data/processed/: generated SQLite database (ignored)
-- notebooks/: exploratory analysis and experiments
-- output/plots/: generated evaluation charts (ignored)
+- scripts/: runnable entry-point scripts
+- output/plots/: generated evaluation charts (committed)
 - src/: reusable Python code for data loading, modeling, and web app
 - tests/: basic tests for core functions
 - templates/: Flask HTML templates
@@ -23,8 +23,8 @@ A movie recommendation project using the MovieLens 32M dataset, with a Flask app
 
 ```bash
 pip install -e .
-python build_db.py
-python app.py
+python scripts/build_db.py
+python scripts/run_app.py
 ```
 
 Then open http://localhost:5001.

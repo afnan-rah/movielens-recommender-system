@@ -16,19 +16,19 @@ cd movielens-recommender-system
 pip install -e .
 
 # 3. Build the database (downloads MovieLens 32M automatically)
-python build_db.py
+python scripts/build_db.py
 
 # 4. Run the app
-python app.py
+python scripts/run_app.py
 ```
 
 Then open http://localhost:5001 in your browser.
 
 ## Notes
 
-- The root entry points app.py and build_db.py call the package modules under src/.
+- Entry-point launchers are in scripts/ and call the package modules under src/.
 - Flask templates and static files are loaded from templates/ and static/.
-- Rebuilding data: delete data/processed/movies_shared.db and run python build_db.py again.
+- Rebuilding data: delete data/processed/movies_shared.db and run python scripts/build_db.py again.
 - Downloaded data goes to data/raw/ and generated plots go to output/plots/.
 
 ## Project Structure
@@ -37,8 +37,9 @@ Then open http://localhost:5001 in your browser.
 movielens-recommender-system/
 ├── README.md
 ├── pyproject.toml
-├── app.py
-├── build_db.py
+├── scripts/
+│   ├── build_db.py
+│   └── run_app.py
 ├── src/
 │   ├── __init__.py
 │   ├── baseline.py
@@ -49,7 +50,6 @@ movielens-recommender-system/
 ├── data/
 │   ├── raw/
 │   └── processed/
-├── notebooks/
 ├── output/
 │   └── plots/
 ├── templates/

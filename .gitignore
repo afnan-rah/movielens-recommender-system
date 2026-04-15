@@ -7,7 +7,6 @@ static/*.png
 
 *.egg-info/
 .venv/
-output/plots/*.png
 data/raw/ml-32m.zip
 data/raw/ml-32m/
 data/processed/*.db
