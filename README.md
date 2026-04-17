@@ -35,3 +35,7 @@ Then open http://localhost:5001.
 - Plot images are generated in output/plots/.
 - Script launchers auto-use .venv when it exists.
 - Script-level usage details are in scripts/SCRIPTS_GUIDE.md.
+
+## AI Reflection
+
+Final AI reflection: AI helped me add an exsiting project to a new repo but in a more structured and organized way, I did have check if the results were still accurate and the data was flowing correctly. I did have to change some file paths but other than that everything worked just fine. AI makes my life very easy.
